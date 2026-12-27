@@ -1,8 +1,17 @@
 import React, {useState, useEffect} from 'react'
 import {useValidationStatus} from 'sanity'
 
+import {usePreviewSecret} from '../../hooks/usePreviewSecret'
+
 // Function to assemble the preview URL based on the displayed object
-const assembleProjectUrl = ({displayed, context, previewUrl, validation, isNewUnpublishedDoc}) => {
+const assembleProjectUrl = ({
+  displayed,
+  context,
+  previewUrl,
+  validation,
+  isNewUnpublishedDoc,
+  secret,
+}) => {
   // Construct the base preview URL
   const basePreviewUrl = previewUrl
   let slug =
@@ -27,13 +36,14 @@ const assembleProjectUrl = ({displayed, context, previewUrl, validation, isNewUn
   // Append the slug to the base URL to get the final page preview URL
   const finalPagePreviewUrl = `${basePreviewUrl}${slug}`
 
-  return `${finalPagePreviewUrl}?previewMode=true&previewDataset=${context.dataset}&validation=${validationArray}&isNewUnpublishedDoc=${isNewUnpublishedDoc}`
+  return `${finalPagePreviewUrl}?previewMode=true&previewDataset=${context.dataset}&validation=${validationArray}&isNewUnpublishedDoc=${isNewUnpublishedDoc}#previewSecret=${secret}`
 }
 
 // Component for rendering an iframe preview
 const IframePreview = ({document, options}) => {
   const [url, setUrl] = useState(null)
   const {isMobilePreview, context, previewUrl} = options
+  const {secret, error: secretError} = usePreviewSecret()
 
   // Get validation status
   const {isValidating, validation} = useValidationStatus(
@@ -48,8 +58,19 @@ const IframePreview = ({document, options}) => {
 
   // Update the URL when the document prop changes
   useEffect(() => {
-    setUrl(assembleProjectUrl({displayed, context, previewUrl, validation, isNewUnpublishedDoc}))
-  }, [displayed, validation])
+    if (!secret) return
+
+    setUrl(
+      assembleProjectUrl({
+        displayed,
+        context,
+        previewUrl,
+        validation,
+        isNewUnpublishedDoc,
+        secret,
+      }),
+    )
+  }, [displayed, validation, secret])
 
   // Render a message if there is no document to preview
   if (!displayed) {
@@ -68,6 +89,9 @@ const IframePreview = ({document, options}) => {
       </div>
     )
   }
+
+  // Wait for the preview secret before loading the page
+  if (!secret && !secretError) return null
 
   // Render a message if there is a problem with the URL
   if (!url) {

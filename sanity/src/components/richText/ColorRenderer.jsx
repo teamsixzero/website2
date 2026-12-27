@@ -3,7 +3,7 @@
 import React, {useState, useEffect} from 'react'
 import styled from 'styled-components'
 
-import {client} from '../../utils/sanity'
+import {useStudioClient} from '../../utils/sanity'
 
 const Color = styled.div`
   position: relative;
@@ -23,6 +23,7 @@ const Color = styled.div`
 const ColorRenderer = (props) => {
   const {renderDefault, value} = props
 
+  const client = useStudioClient()
   const [textColor, setTextColor] = useState(`#000000`)
 
   useEffect(() => {
@@ -31,7 +32,7 @@ const ColorRenderer = (props) => {
     client.fetch(`*[_id == $ref][0]`, {ref: value?.reference?._ref}).then((color) => {
       setTextColor(color?.value?.hex)
     })
-  }, [value?.reference?._ref])
+  }, [client, value?.reference?._ref])
 
   if (!value) return renderDefault(props)
 

@@ -3,7 +3,7 @@
 import React, {useState, useEffect} from 'react'
 import styled from 'styled-components'
 
-import {client} from '../../utils/sanity'
+import {useStudioClient} from '../../utils/sanity'
 
 const Color = styled.div`
   position: relative;
@@ -25,6 +25,7 @@ const Color = styled.div`
 const BackgroundColorRenderer = (props) => {
   const {renderDefault, value} = props
 
+  const client = useStudioClient()
   const [backgroundColor, setBackgroundColor] = useState(`#000000`)
 
   useEffect(() => {
@@ -33,7 +34,7 @@ const BackgroundColorRenderer = (props) => {
     client.fetch(`*[_id == $ref][0]`, {ref: value?.reference?._ref}).then((color) => {
       setBackgroundColor(color?.value?.hex)
     })
-  }, [value?.reference?._ref])
+  }, [client, value?.reference?._ref])
 
   if (!value) return renderDefault(props)
 

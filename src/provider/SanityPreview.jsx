@@ -6,7 +6,7 @@ import { getSanityClient } from "../utils/sanity";
 const SanityPreview = ({ token, children }) => {
   if (!token) throw new TypeError("Missing token");
 
-  const client = getSanityClient({ preview: true });
+  const client = getSanityClient({ previewToken: token });
   return (
     <LiveQueryProvider client={client} token={token}>
       {children}

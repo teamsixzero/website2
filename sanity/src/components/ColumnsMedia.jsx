@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react'
 import styled from 'styled-components'
 
-import {client} from '../utils/sanity'
+import {useStudioClient} from '../utils/sanity'
 
 const ImageContainer = styled.img`
   position: relative !important;
@@ -10,6 +10,7 @@ const ImageContainer = styled.img`
 `
 
 const Media = ({src, alt}) => {
+  const client = useStudioClient()
   const [image, setImage] = useState(null)
 
   useEffect(() => {
@@ -18,7 +19,7 @@ const Media = ({src, alt}) => {
     client.fetch(`*[_id == $ref][0]`, {ref: src?._ref}).then((img) => {
       setImage(`${img?.url}?auto=format&w=100`)
     })
-  }, [src?._ref])
+  }, [client, src?._ref])
 
   if (!image) return null
 

@@ -6,13 +6,17 @@ import { PreviewProvider } from "./src/context/PreviewContext";
 import RootElement from "./root-element";
 import PageElement from "./page-element";
 
-import { sanityConfig } from "./src/utils/sanity";
+import { takePreviewSecret } from "./src/utils/previewSecret";
 
 import "./src/styles/main.scss";
 
+export const onClientEntry = () => {
+  takePreviewSecret();
+};
+
 export const wrapRootElement = ({ element }) => (
   <PreviewProvider>
-    <SanityPreviewConnector token={sanityConfig.token}>
+    <SanityPreviewConnector>
       <RootElement element={element} />
     </SanityPreviewConnector>
   </PreviewProvider>
